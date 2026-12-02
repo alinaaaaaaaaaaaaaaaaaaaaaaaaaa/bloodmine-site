@@ -11,6 +11,7 @@ var products = {
   shards: [{name: '100 осколков',price: 29},{name: '300 осколков',price: 69},{name: '700 осколков',price: 129},{name: '1500 осколков',price: 249}],
   other: [{name: 'Цветной ник',price: 29},{name: 'Эффект появления',price: 49},{name: 'Набор эмоций',price: 79}]
 };
+
 function renderProducts() {
   var list = document.getElementById('product-list');
   if (!list) return;
@@ -18,8 +19,11 @@ function renderProducts() {
   products[selectedCategory].forEach(function(item,index) {
     var row = document.createElement('div');
     row.className = 'product-row' + (index === selectedIndex ? ' chosen' : '');
+    row.setAttribute('tabindex', '0'); 
     row.innerHTML = '<span>' + item.name + '</span><span class="product-price">от ' + item.price + ' ₽ ›</span>';
     row.onclick = function(){ selectedIndex = index; renderProducts(); };
+    row.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedIndex = index; renderProducts(); } };
+    
     list.appendChild(row);
   });
   var product = products[selectedCategory][selectedIndex];
@@ -32,30 +36,77 @@ function renderProducts() {
   document.getElementById('product-description').innerHTML = '<ul>' + details + '</ul>';
   document.getElementById('choose-product').textContent = 'Выбрать за ' + product.price + ' ₽';
 }
+
 function setCategory(category) {
   selectedCategory = category; selectedIndex = 0;
   document.querySelectorAll('.tab').forEach(function(tab){tab.className = 'tab' + (tab.getAttribute('data-category') === category ? ' active' : '');});
   renderProducts();
 }
+
 function setTerm(element,term) {
   selectedTerm = term;
   document.querySelectorAll('.terms span').forEach(function(item){item.className='';});
   element.className='selected';
 }
+
 function openDialog(title,text) {
   document.getElementById('dialog-title').textContent=title;
   document.getElementById('dialog-text').textContent=text;
   document.getElementById('dialog').classList.add('visible');
 }
+
 function closeDialog(){document.getElementById('dialog').classList.remove('visible');}
+
 function selectProduct(){
   var item=products[selectedCategory][selectedIndex];
   openDialog(item.name,'Вы выбрали «'+item.name+'», срок: '+selectedTerm.toLowerCase()+'. Это демонстрация каталога: оплата и выдача игровых товаров недоступны.');
 }
+
 function showReward(name){openDialog(name,'Пример награды «'+name+'». Здесь можно изучить оформление коллекции. Получение предметов на игровом сервере не подключено.');}
+
 function toggleRule(element){
   var rule=element.parentNode;rule.classList.toggle('open');
   element.querySelector('b').textContent=rule.classList.contains('open')?'−':'+';
 }
+
 renderProducts();
-document.getElementById('dialog').addEventListener('click',function(event){if(event.target===this)closeDialog();});
+
+document.addEventListener('click', function(event) {
+    var categoryTab = event.target.closest('[data-category]');
+    if (categoryTab) {
+        setCategory(categoryTab.dataset.category);
+        return;
+    }
+
+    var termSpan = event.target.closest('[data-term]');
+    if (termSpan) {
+        setTerm(termSpan, termSpan.dataset.term);
+        return;
+    }
+
+    var actionBtn = event.target.closest('[data-action="select-product"]');
+    if (actionBtn) {
+        selectProduct();
+        return;
+    }
+
+    var closeBtn = event.target.closest('[data-close]');
+    if (closeBtn) {
+        closeDialog();
+        return;
+    }
+
+    if (event.target.id === 'dialog') {
+        closeDialog();
+    }
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+        var target = event.target.closest('[data-category], [data-term], [data-action], [data-close]');
+        if (target) {
+            event.preventDefault();
+            target.click();
+        }
+    }
+});
