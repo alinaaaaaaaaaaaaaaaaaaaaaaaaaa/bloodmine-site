@@ -19,17 +19,17 @@ function renderProducts() {
   products[selectedCategory].forEach(function(item,index) {
     var row = document.createElement('div');
     row.className = 'product-row' + (index === selectedIndex ? ' chosen' : '');
-    row.setAttribute('tabindex', '0'); 
+    row.setAttribute('tabindex', '0');
     row.innerHTML = '<span>' + item.name + '</span><span class="product-price">от ' + item.price + ' ₽ ›</span>';
     row.onclick = function(){ selectedIndex = index; renderProducts(); };
     row.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedIndex = index; renderProducts(); } };
-    
     list.appendChild(row);
   });
   var product = products[selectedCategory][selectedIndex];
   document.getElementById('preview-name').textContent = product.name;
   document.getElementById('product-name').textContent = product.name;
   document.getElementById('preview-image').src = selectedCategory === 'cases' ? 'assets/images/chest.webp' : 'assets/images/player.webp';
+  document.getElementById('preview-image').alt = selectedCategory === 'cases' ? 'Сундук с наградами' : 'Игровой персонаж BloodMine';
   var details = selectedCategory === 'ranks'
     ? '<li>Название в чате — <span>' + product.name + '</span></li><li>Оформление профиля — <span>цвет и стиль</span></li><li>Дополнительный набор — <span>предметы</span></li><li>Коллекция эффектов — <span>для персонажа</span></li>'
     : '<li>Выбранный набор — <span>' + product.name + '</span></li><li>Описание игровой коллекции</li><li>Содержимое можно посмотреть в каталоге</li>';
@@ -77,25 +77,26 @@ document.addEventListener('click', function(event) {
         setCategory(categoryTab.dataset.category);
         return;
     }
-
     var termSpan = event.target.closest('[data-term]');
     if (termSpan) {
         setTerm(termSpan, termSpan.dataset.term);
         return;
     }
-
     var actionBtn = event.target.closest('[data-action="select-product"]');
     if (actionBtn) {
         selectProduct();
         return;
     }
-
     var closeBtn = event.target.closest('[data-close]');
     if (closeBtn) {
         closeDialog();
         return;
     }
-
+    var ruleHeading = event.target.closest('[data-rule]');
+    if (ruleHeading) {
+        toggleRule(ruleHeading);
+        return;
+    }
     if (event.target.id === 'dialog') {
         closeDialog();
     }
@@ -103,33 +104,13 @@ document.addEventListener('click', function(event) {
 
 document.addEventListener('keydown', function(event) {
     if (event.key === 'Enter' || event.key === ' ') {
-        var target = event.target.closest('[data-category], [data-term], [data-action], [data-close]');
+        var target = event.target.closest('[data-category], [data-term], [data-action], [data-close], [data-rule]');
         if (target) {
             event.preventDefault();
             target.click();
         }
     }
-});
-
-document.addEventListener('keydown', function(event) {
     if (event.key === 'Escape') {
         closeDialog();
-    }
-});
-
-document.addEventListener('click', function(event) {
-    var ruleHeading = event.target.closest('[data-rule]');
-    if (ruleHeading) {
-        toggleRule(ruleHeading);
-    }
-});
-
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Enter' || event.key === ' ') {
-        var ruleHeading = event.target.closest('[data-rule]');
-        if (ruleHeading) {
-            event.preventDefault();
-            toggleRule(ruleHeading);
-        }
     }
 });
