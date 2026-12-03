@@ -116,3 +116,20 @@ document.addEventListener('keydown', function(event) {
         closeDialog();
     }
 });
+
+document.addEventListener('click', function(event) {
+    var ruleHeading = event.target.closest('[data-rule]');
+    if (ruleHeading) {
+        toggleRule(ruleHeading);
+    }
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+        var ruleHeading = event.target.closest('[data-rule]');
+        if (ruleHeading) {
+            event.preventDefault();
+            toggleRule(ruleHeading);
+        }
+    }
+});
