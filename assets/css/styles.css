@@ -867,16 +867,20 @@ h4 {
     }
 }
 @media (min-width: 900px) {
-    .hero {
-        flex-wrap: nowrap; /* Запрещаем перенос на новую строку */
+    .hero.wrap {
+        display: flex;
+        flex-wrap: nowrap !important;
         justify-content: space-between;
+        align-items: center;
     }
     .hero-copy {
-        width: 50%;
+        width: 45% !important;
+        flex-shrink: 0;
     }
     .hero-players {
-        width: 50%;
-        margin-top: 0;
-        justify-content: flex-end; /* Прижимаем картинки вправо */
+        width: 50% !important;
+        margin-top: 0 !important;
+        justify-content: flex-end !important;
+        flex-shrink: 0;
     }
 }
